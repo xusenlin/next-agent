@@ -34,15 +34,18 @@ import {
 } from "@/components/ai-elements/tool";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { getToolSource } from "@/lib/ai/tool-sources";
 import { useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import {
+  BookOpenIcon,
   BotIcon,
   CalculatorIcon,
   ClockIcon,
   CloudSunIcon,
   DropletsIcon,
   MapPinIcon,
+  PlugZapIcon,
   RotateCcwIcon,
   SparklesIcon,
   ThermometerIcon,
@@ -64,6 +67,20 @@ function getToolName(part: ToolPart) {
   return part.type === "dynamic-tool"
     ? part.toolName
     : part.type.split("-").slice(1).join("-");
+}
+
+function getToolIcon(toolName: string) {
+  const source = getToolSource(toolName);
+
+  if (source === "skill") {
+    return <BookOpenIcon className="size-4 text-muted-foreground" />;
+  }
+
+  if (source === "mcp") {
+    return <PlugZapIcon className="size-4 text-muted-foreground" />;
+  }
+
+  return undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -321,17 +338,19 @@ function ToolPreview({
 
 function ToolPartView({ part }: { part: ToolPart }) {
   const toolName = getToolName(part);
+  const icon = getToolIcon(toolName);
 
   return (
     <Tool defaultOpen={part.state !== "output-available"}>
       {part.type === "dynamic-tool" ? (
         <ToolHeader
+          icon={icon}
           state={part.state}
           toolName={part.toolName}
           type={part.type}
         />
       ) : (
-        <ToolHeader state={part.state} type={part.type} />
+        <ToolHeader icon={icon} state={part.state} type={part.type} />
       )}
       <ToolContent>
         {part.state === "output-available" && (
